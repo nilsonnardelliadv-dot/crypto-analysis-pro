@@ -1,0 +1,2724 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crypto Analysis Pro - Sistema Completo de Análise Técnica</title>
+    <script src="https://s3.tradingview.com/tv.js"></script>
+    <style>
+        /* ========== CSS VARIABLES ========== */
+        :root {
+            /* Light Mode Colors */
+            --primary: #3b82f6;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --bg-primary: #ffffff;
+            --bg-secondary: #f8fafc;
+            --bg-card: #ffffff;
+            --text-primary: #0f172a;
+            --text-secondary: #475569;
+            --text-muted: #94a3b8;
+            --border-color: #e2e8f0;
+            --shadow: rgba(0, 0, 0, 0.1);
+            --shadow-lg: rgba(0, 0, 0, 0.15);
+        }
+
+        [data-theme="dark"] {
+            /* Dark Mode Colors */
+            --primary: #60a5fa;
+            --success: #34d399;
+            --warning: #fbbf24;
+            --danger: #f87171;
+            --bg-primary: #0f172a;
+            --bg-secondary: #1e293b;
+            --bg-card: #1e293b;
+            --text-primary: #f1f5f9;
+            --text-secondary: #cbd5e1;
+            --text-muted: #64748b;
+            --border-color: #334155;
+            --shadow: rgba(0, 0, 0, 0.3);
+            --shadow-lg: rgba(0, 0, 0, 0.5);
+        }
+
+        /* ========== RESET & BASE ========== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            transition: background 0.3s ease, color 0.3s ease;
+        }
+
+        /* ========== HEADER ========== */
+        header {
+            background: var(--bg-card);
+            border-bottom: 1px solid var(--border-color);
+            padding: 1rem;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 2px 4px var(--shadow);
+        }
+
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .header-title {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header-title h1 {
+            font-size: 1.5rem;
+            color: var(--primary);
+            margin-bottom: 0.25rem;
+        }
+
+        .disclaimer {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            font-style: italic;
+        }
+
+        .header-controls {
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .theme-toggle, .refresh-btn {
+            padding: 0.5rem 1rem;
+            border: 1px solid var(--border-color);
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 0.875rem;
+        }
+
+        .theme-toggle:hover, .refresh-btn:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        .countdown {
+            font-size: 0.875rem;
+            color: var(--text-muted);
+            padding: 0.5rem;
+        }
+
+        /* ========== MAIN LAYOUT ========== */
+        main {
+            max-width: 1400px;
+            margin: 2rem auto;
+            padding: 0 1rem;
+        }
+
+        /* ========== SECTIONS ========== */
+        .section {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 2px 8px var(--shadow);
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            padding-bottom: 0.75rem;
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        .section-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        /* ========== FILTERS ========== */
+        .filters {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .filter-group label {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        .filter-input, .filter-select {
+            padding: 0.625rem;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            font-size: 0.875rem;
+            transition: all 0.2s ease;
+        }
+
+        .filter-input:focus, .filter-select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        .filter-buttons {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            padding: 0.5rem 1rem;
+            border: 1px solid var(--border-color);
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.875rem;
+            transition: all 0.2s ease;
+        }
+
+        .filter-btn:hover {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .filter-btn.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        /* ========== CARDS GRID ========== */
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 1.5rem;
+        }
+
+        /* ========== CRYPTO CARD ========== */
+        .crypto-card {
+            background: var(--bg-card);
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            padding: 1.25rem;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .crypto-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 24px var(--shadow-lg);
+        }
+
+        .crypto-card.buy-ideal {
+            border-color: var(--success);
+            background: linear-gradient(135deg, var(--bg-card) 0%, rgba(16, 185, 129, 0.05) 100%);
+        }
+
+        .crypto-card.buy-near {
+            border-color: var(--warning);
+            background: linear-gradient(135deg, var(--bg-card) 0%, rgba(245, 158, 11, 0.05) 100%);
+        }
+
+        .card-badge {
+            position: absolute;
+            top: 0.75rem;
+            right: 0.75rem;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            background: white;
+        }
+
+        .card-badge.buy-ideal {
+            background: var(--success);
+            color: white;
+        }
+
+        .card-badge.buy-near {
+            background: var(--warning);
+            color: white;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1rem;
+        }
+
+        .card-title {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .card-symbol {
+            font-size: 1.125rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .card-name {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        .card-price {
+            text-align: right;
+        }
+
+        .price-value {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .price-change {
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+
+        .price-change.positive {
+            color: var(--success);
+        }
+
+        .price-change.negative {
+            color: var(--danger);
+        }
+
+        /* ========== CARD METRICS ========== */
+        .card-metrics {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+        }
+
+        .metric {
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+        }
+
+        .metric-label {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        .metric-value {
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .info-icon {
+            cursor: help;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        /* ========== WYCKOFF SIGNALS ========== */
+        .wyckoff-signals {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+
+        .signal-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+        }
+
+        .signal-badge.accumulation {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success);
+            border-color: var(--success);
+        }
+
+        .signal-badge.distribution {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--danger);
+            border-color: var(--danger);
+        }
+
+        /* ========== CARD EXPANDED ========== */
+        .card-expanded {
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 1px solid var(--border-color);
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .indicators-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .indicator {
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+        }
+
+        .indicator-label {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        .indicator-value {
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        /* ========== FIBONACCI LEVELS ========== */
+        .fibonacci-levels {
+            margin-top: 1rem;
+        }
+
+        .fib-level {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.5rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .fib-level:last-child {
+            border-bottom: none;
+        }
+
+        .fib-label {
+            font-size: 0.875rem;
+            color: var(--text-secondary);
+        }
+
+        .fib-price {
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .fib-distance {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        .fib-alert-btn {
+            padding: 0.25rem 0.5rem;
+            border: 1px solid var(--border-color);
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.75rem;
+            transition: all 0.2s ease;
+        }
+
+        .fib-alert-btn:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        /* ========== BUTTONS ========== */
+        .btn {
+            padding: 0.625rem 1.25rem;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.875rem;
+            font-weight: 600;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #2563eb;
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #059669;
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #dc2626;
+        }
+
+        .btn-secondary {
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+        }
+
+        .btn-secondary:hover {
+            background: var(--border-color);
+        }
+
+        .btn-sm {
+            padding: 0.375rem 0.75rem;
+            font-size: 0.75rem;
+        }
+
+        /* ========== FLOATING BUTTONS ========== */
+        .floating-btn {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background: var(--primary);
+            color: white;
+            border: none;
+            cursor: pointer;
+            box-shadow: 0 4px 12px var(--shadow-lg);
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            z-index: 999;
+        }
+
+        .floating-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 16px var(--shadow-lg);
+        }
+
+        /* ========== SKELETON LOADER ========== */
+        .skeleton {
+            background: linear-gradient(90deg, var(--bg-secondary) 25%, var(--border-color) 50%, var(--bg-secondary) 75%);
+            background-size: 200% 100%;
+            animation: shimmer 1.5s infinite;
+            border-radius: 4px;
+        }
+
+        @keyframes shimmer {
+            0% {
+                background-position: 200% 0;
+            }
+            100% {
+                background-position: -200% 0;
+            }
+        }
+
+        .skeleton-card {
+            height: 300px;
+        }
+
+        /* ========== TOAST NOTIFICATIONS ========== */
+        .toast-container {
+            position: fixed;
+            top: 5rem;
+            right: 1rem;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .toast {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-left: 4px solid var(--primary);
+            border-radius: 8px;
+            padding: 1rem;
+            box-shadow: 0 4px 12px var(--shadow-lg);
+            min-width: 300px;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .toast.success {
+            border-left-color: var(--success);
+        }
+
+        .toast.error {
+            border-left-color: var(--danger);
+        }
+
+        .toast.warning {
+            border-left-color: var(--warning);
+        }
+
+        /* ========== MODAL ========== */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9998;
+            padding: 1rem;
+        }
+
+        .modal-content {
+            background: var(--bg-card);
+            border-radius: 12px;
+            padding: 2rem;
+            max-width: 600px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 8px 32px var(--shadow-lg);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .modal-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--text-muted);
+            transition: color 0.2s ease;
+        }
+
+        .modal-close:hover {
+            color: var(--text-primary);
+        }
+
+        .modal-body {
+            margin-bottom: 1.5rem;
+        }
+
+        .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 0.5rem;
+        }
+
+        /* ========== FORM ELEMENTS ========== */
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+
+        .form-input, .form-select, .form-textarea {
+            width: 100%;
+            padding: 0.625rem;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            font-size: 0.875rem;
+            transition: all 0.2s ease;
+        }
+
+        .form-input:focus, .form-select:focus, .form-textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        .form-textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        /* ========== TABLES ========== */
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background: var(--bg-secondary);
+            padding: 0.75rem;
+            text-align: left;
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        td {
+            padding: 0.75rem;
+            font-size: 0.875rem;
+            color: var(--text-primary);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        tr:hover {
+            background: var(--bg-secondary);
+        }
+
+        /* ========== SPARKLINE CANVAS ========== */
+        .sparkline {
+            width: 100%;
+            height: 40px;
+        }
+
+        /* ========== TOOLTIP ========== */
+        .tooltip {
+            position: relative;
+            display: inline-block;
+        }
+
+        .tooltip-content {
+            visibility: hidden;
+            background: var(--bg-card);
+            color: var(--text-primary);
+            text-align: left;
+            border-radius: 8px;
+            padding: 1rem;
+            position: absolute;
+            z-index: 9999;
+            bottom: 125%;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 300px;
+            box-shadow: 0 4px 12px var(--shadow-lg);
+            border: 1px solid var(--border-color);
+            opacity: 0;
+            transition: opacity 0.3s ease, visibility 0.3s ease;
+        }
+
+        .tooltip:hover .tooltip-content {
+            visibility: visible;
+            opacity: 1;
+        }
+
+        .tooltip-content h4 {
+            font-size: 0.875rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            color: var(--primary);
+        }
+
+        .tooltip-content p {
+            font-size: 0.75rem;
+            line-height: 1.5;
+            margin-bottom: 0.5rem;
+        }
+
+        .tooltip-content strong {
+            color: var(--text-primary);
+        }
+
+        /* ========== BOTTOM SHEET (MOBILE TOOLTIP) ========== */
+        .bottom-sheet {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: var(--bg-card);
+            border-top-left-radius: 20px;
+            border-top-right-radius: 20px;
+            padding: 1.5rem;
+            box-shadow: 0 -4px 16px var(--shadow-lg);
+            transform: translateY(100%);
+            transition: transform 0.3s ease;
+            z-index: 9999;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .bottom-sheet.active {
+            transform: translateY(0);
+        }
+
+        .bottom-sheet-handle {
+            width: 40px;
+            height: 4px;
+            background: var(--border-color);
+            border-radius: 2px;
+            margin: 0 auto 1rem;
+        }
+
+        /* ========== DASHBOARD STATS ========== */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .stat-card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .stat-label {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .stat-change {
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+
+        .stat-change.positive {
+            color: var(--success);
+        }
+
+        .stat-change.negative {
+            color: var(--danger);
+        }
+
+        /* ========== RESPONSIVE ========== */
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .header-controls {
+                width: 100%;
+                justify-content: space-between;
+            }
+
+            .cards-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .filters {
+                grid-template-columns: 1fr;
+            }
+
+            .floating-btn {
+                bottom: 1rem;
+                right: 1rem;
+                width: 48px;
+                height: 48px;
+            }
+
+            .toast-container {
+                right: 0.5rem;
+                left: 0.5rem;
+            }
+
+            .toast {
+                min-width: unset;
+            }
+
+            .modal-content {
+                margin: 1rem;
+            }
+
+            .tooltip-content {
+                display: none;
+            }
+        }
+
+        @media (max-width: 320px) {
+            .header-title h1 {
+                font-size: 1.25rem;
+            }
+
+            .section {
+                padding: 1rem;
+            }
+
+            .crypto-card {
+                padding: 1rem;
+            }
+        }
+
+        /* ========== UTILITIES ========== */
+        .hidden {
+            display: none !important;
+        }
+
+        .text-center {
+            text-align: center;
+        }
+
+        .mt-1 { margin-top: 0.5rem; }
+        .mt-2 { margin-top: 1rem; }
+        .mt-3 { margin-top: 1.5rem; }
+        .mb-1 { margin-bottom: 0.5rem; }
+        .mb-2 { margin-bottom: 1rem; }
+        .mb-3 { margin-bottom: 1.5rem; }
+
+        .text-success { color: var(--success); }
+        .text-danger { color: var(--danger); }
+        .text-warning { color: var(--warning); }
+        .text-muted { color: var(--text-muted); }
+
+        .fw-bold { font-weight: 700; }
+        .fw-semibold { font-weight: 600; }
+
+        /* ========== LOADING SPINNER ========== */
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid var(--border-color);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .loading-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 3rem;
+        }
+    </style>
+</head>
+<body data-theme="light">
+    <!-- Toast Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- Header -->
+    <header>
+        <div class="header-content">
+            <div class="header-title">
+                <h1>🚀 Crypto Analysis Pro</h1>
+                <p class="disclaimer">⚠️ Sistema Educacional - Não constitui recomendação de investimento - Trades são fictícios</p>
+            </div>
+            <div class="header-controls">
+                <span class="countdown" id="countdown">Próximo refresh em 60s</span>
+                <button class="refresh-btn" id="refreshBtn">🔄 Atualizar</button>
+                <button class="theme-toggle" id="themeToggle">🌙 Dark Mode</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main>
+        <!-- Global Metrics -->
+        <section class="section">
+            <div class="section-header">
+                <h2 class="section-title">📊 Métricas Globais</h2>
+            </div>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <span class="stat-label">BTC Dominance</span>
+                    <span class="stat-value" id="btcDominance">--</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-label">Fear & Greed Index</span>
+                    <span class="stat-value" id="fearGreedIndex">--</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-label">Altseason Index</span>
+                    <span class="stat-value" id="altseasonIndex">--</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-label">Total Market Cap</span>
+                    <span class="stat-value" id="totalMarketCap">--</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Token Management -->
+        <section class="section">
+            <div class="section-header">
+                <h2 class="section-title">🔍 Gerenciamento de Tokens</h2>
+                <button class="btn btn-primary btn-sm" id="addTokenBtn">+ Adicionar Token</button>
+            </div>
+            <div id="tokenManagement"></div>
+        </section>
+
+        <!-- Filters -->
+        <section class="section">
+            <div class="section-header">
+                <h2 class="section-title">🎯 Filtros e Rankings</h2>
+            </div>
+            <div class="filters">
+                <div class="filter-group">
+                    <label>Buscar Token</label>
+                    <input type="text" class="filter-input" id="searchFilter" placeholder="Digite símbolo ou nome...">
+                </div>
+                <div class="filter-group">
+                    <label>Fase Wyckoff</label>
+                    <div class="filter-buttons">
+                        <button class="filter-btn active" data-phase="all">Todos</button>
+                        <button class="filter-btn" data-phase="accumulation">Acumulação</button>
+                        <button class="filter-btn" data-phase="distribution">Distribuição</button>
+                        <button class="filter-btn" data-phase="neutral">Neutro</button>
+                    </div>
+                </div>
+                <div class="filter-group">
+                    <label>Ordenar Por</label>
+                    <select class="filter-select" id="sortFilter">
+                        <option value="score_desc">Score Técnico (Maior)</option>
+                        <option value="score_asc">Score Técnico (Menor)</option>
+                        <option value="asymmetry_desc">Assimetria (Maior)</option>
+                        <option value="asymmetry_asc">Assimetria (Menor)</option>
+                        <option value="price_desc">Preço (Maior)</option>
+                        <option value="price_asc">Preço (Menor)</option>
+                        <option value="change_desc">Variação 24h (Maior)</option>
+                        <option value="change_asc">Variação 24h (Menor)</option>
+                    </select>
+                </div>
+            </div>
+        </section>
+
+        <!-- Market Highlights -->
+        <section class="section">
+            <div class="section-header">
+                <h2 class="section-title">⭐ Destaques do Mercado</h2>
+            </div>
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <span class="stat-label">🔥 Top Gainer 24h</span>
+                    <span class="stat-value" id="topGainer">--</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-label">❄️ Top Loser 24h</span>
+                    <span class="stat-value" id="topLoser">--</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-label">⚖️ Melhor Assimetria</span>
+                    <span class="stat-value" id="bestAsymmetry">--</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-label">📉 Menor RSI (Sobrevenda)</span>
+                    <span class="stat-value" id="lowestRSI">--</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Crypto Cards -->
+        <section class="section">
+            <div class="section-header">
+                <h2 class="section-title">💎 Análise de Criptomoedas</h2>
+                <div>
+                    <button class="btn btn-success btn-sm" id="alertsBtn">🔔 Alertas</button>
+                    <button class="btn btn-primary btn-sm" id="tradesBtn">💰 Trades</button>
+                    <button class="btn btn-secondary btn-sm" id="exportBtn">📊 Exportar</button>
+                </div>
+            </div>
+            <div class="cards-grid" id="cryptoCards">
+                <!-- Skeleton loaders -->
+                <div class="skeleton skeleton-card"></div>
+                <div class="skeleton skeleton-card"></div>
+                <div class="skeleton skeleton-card"></div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Floating Action Button -->
+    <button class="floating-btn" id="scrollTopBtn" title="Voltar ao topo">↑</button>
+
+    <!-- Bottom Sheet for Mobile Tooltips -->
+    <div class="bottom-sheet" id="bottomSheet">
+        <div class="bottom-sheet-handle"></div>
+        <div id="bottomSheetContent"></div>
+    </div>
+
+    <script>
+        // ========== GLOBAL VARIABLES & STATE ==========
+        const BASE_TOKENS = [
+            'bitcoin', 'ethereum', 'solana', 'binancecoin', 'ripple', 'cardano',
+            'avalanche-2', 'polkadot', 'matic-network', 'chainlink', 'uniswap',
+            'aave', 'cosmos', 'litecoin', 'near', 'arbitrum', 'optimism',
+            'immutable-x', 'sui', 'aptos', 'injective-protocol', 'sei-network',
+            'celestia', 'pendle', 'render-token', 'fetch-ai', 'the-graph',
+            'stacks', 'kaspa', 'bittensor'
+        ];
+
+        let appState = {
+            tokens: [...BASE_TOKENS],
+            cryptoData: {},
+            alerts: [],
+            trades: [],
+            filteredData: [],
+            currentPhaseFilter: 'all',
+            currentSort: 'score_desc',
+            searchTerm: '',
+            autoRefreshInterval: null,
+            countdownInterval: null,
+            refreshSeconds: 60
+        };
+
+        // ========== UTILITY FUNCTIONS ==========
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            toast.innerHTML = `
+                <div style="display: flex; align-items: center; gap: 0.5rem;">
+                    <span>${type === 'success' ? '✓' : type === 'error' ? '✗' : type === 'warning' ? '⚠' : 'ℹ'}</span>
+                    <span>${message}</span>
+                </div>
+            `;
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.animation = 'slideIn 0.3s ease reverse';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        function formatNumber(num, decimals = 2) {
+            if (!num) return '--';
+            if (num >= 1e9) return `$${(num / 1e9).toFixed(2)}B`;
+            if (num >= 1e6) return `$${(num / 1e6).toFixed(2)}M`;
+            if (num >= 1e3) return `$${(num / 1e3).toFixed(2)}K`;
+            return `$${parseFloat(num).toFixed(decimals)}`;
+        }
+
+        function formatPrice(price) {
+            if (!price) return '--';
+            if (price >= 1) return `$${parseFloat(price).toFixed(2)}`;
+            if (price >= 0.01) return `$${parseFloat(price).toFixed(4)}`;
+            return `$${parseFloat(price).toFixed(6)}`;
+        }
+
+        function formatPercent(value) {
+            if (value === null || value === undefined) return '--';
+            const formatted = parseFloat(value).toFixed(2);
+            return value >= 0 ? `+${formatted}%` : `${formatted}%`;
+        }
+
+        // ========== TECHNICAL INDICATORS ==========
+        function calculateEMA(data, period) {
+            const k = 2 / (period + 1);
+            let ema = data[0];
+            for (let i = 1; i < data.length; i++) {
+                ema = data[i] * k + ema * (1 - k);
+            }
+            return ema;
+        }
+
+        function calculateRSI(prices, period = 14) {
+            if (!prices || prices.length < period + 1) return 50;
+            
+            const changes = [];
+            for (let i = 1; i < prices.length; i++) {
+                changes.push(prices[i] - prices[i - 1]);
+            }
+
+            const gains = changes.map(c => c > 0 ? c : 0);
+            const losses = changes.map(c => c < 0 ? Math.abs(c) : 0);
+
+            const avgGain = calculateEMA(gains.slice(-period), period);
+            const avgLoss = calculateEMA(losses.slice(-period), period);
+
+            if (avgLoss === 0) return 100;
+            const rs = avgGain / avgLoss;
+            const rsi = 100 - (100 / (1 + rs));
+
+            return parseFloat(rsi.toFixed(2));
+        }
+
+        function calculateMACD(prices) {
+            if (!prices || prices.length < 26) {
+                return { macd: 0, signal: 0, histogram: 0 };
+            }
+
+            const ema12 = calculateEMA(prices.slice(-26), 12);
+            const ema26 = calculateEMA(prices.slice(-26), 26);
+            const macd = ema12 - ema26;
+            
+            const macdLine = [macd];
+            const signal = calculateEMA(macdLine, 9);
+            const histogram = macd - signal;
+
+            return {
+                macd: parseFloat(macd.toFixed(6)),
+                signal: parseFloat(signal.toFixed(6)),
+                histogram: parseFloat(histogram.toFixed(6))
+            };
+        }
+
+        function calculateBollingerBands(prices, period = 20, stdDev = 2) {
+            if (!prices || prices.length < period) {
+                return { upper: 0, middle: 0, lower: 0, percentB: 0.5 };
+            }
+
+            const recentPrices = prices.slice(-period);
+            const sma = recentPrices.reduce((a, b) => a + b, 0) / period;
+            
+            const squaredDiffs = recentPrices.map(p => Math.pow(p - sma, 2));
+            const variance = squaredDiffs.reduce((a, b) => a + b, 0) / period;
+            const std = Math.sqrt(variance);
+
+            const upper = sma + (stdDev * std);
+            const lower = sma - (stdDev * std);
+            const currentPrice = prices[prices.length - 1];
+            const percentB = (currentPrice - lower) / (upper - lower);
+
+            return {
+                upper: parseFloat(upper.toFixed(2)),
+                middle: parseFloat(sma.toFixed(2)),
+                lower: parseFloat(lower.toFixed(2)),
+                percentB: parseFloat(percentB.toFixed(2))
+            };
+        }
+
+        function calculateATR(highs, lows, closes, period = 14) {
+            if (!highs || highs.length < period + 1) return 0;
+
+            const trueRanges = [];
+            for (let i = 1; i < highs.length; i++) {
+                const tr = Math.max(
+                    highs[i] - lows[i],
+                    Math.abs(highs[i] - closes[i - 1]),
+                    Math.abs(lows[i] - closes[i - 1])
+                );
+                trueRanges.push(tr);
+            }
+
+            const atr = calculateEMA(trueRanges.slice(-period), period);
+            return parseFloat(atr.toFixed(6));
+        }
+
+        // ========== WYCKOFF ANALYSIS ==========
+        function analyzeWyckoff(prices, volumes) {
+            if (!prices || prices.length < 20 || !volumes || volumes.length < 20) {
+                return {
+                    phase: 'neutral',
+                    signals: [],
+                    confidence: 50
+                };
+            }
+
+            const recentPrices = prices.slice(-20);
+            const recentVolumes = volumes.slice(-20);
+            const currentPrice = recentPrices[recentPrices.length - 1];
+            const avgVolume = recentVolumes.reduce((a, b) => a + b, 0) / recentVolumes.length;
+            const currentVolume = recentVolumes[recentVolumes.length - 1];
+            
+            const priceMin = Math.min(...recentPrices);
+            const priceMax = Math.max(...recentPrices);
+            const priceRange = priceMax - priceMin;
+            const pricePosition = (currentPrice - priceMin) / priceRange;
+
+            let signals = [];
+            let phase = 'neutral';
+            let confidence = 50;
+
+            // Spring Detection (Acumulação)
+            if (currentPrice < priceMin * 1.02 && currentVolume > avgVolume * 1.5) {
+                signals.push({ type: 'spring', confidence: 75 });
+                phase = 'accumulation';
+                confidence = 75;
+            }
+
+            // SOS - Sign of Strength
+            const priceIncrease = (currentPrice / recentPrices[recentPrices.length - 5]) - 1;
+            if (priceIncrease > 0.05 && currentVolume > avgVolume * 1.3) {
+                signals.push({ type: 'sos', confidence: 70 });
+                if (phase !== 'accumulation') phase = 'accumulation';
+                confidence = Math.max(confidence, 70);
+            }
+
+            // SC - Selling Climax
+            const priceDecrease = 1 - (currentPrice / recentPrices[recentPrices.length - 3]);
+            if (priceDecrease > 0.08 && currentVolume > avgVolume * 2) {
+                signals.push({ type: 'sc', confidence: 80 });
+                phase = 'accumulation';
+                confidence = 80;
+            }
+
+            // AR - Automatic Rally
+            if (pricePosition < 0.3 && priceIncrease > 0.03) {
+                signals.push({ type: 'ar', confidence: 65 });
+                phase = 'accumulation';
+                confidence = Math.max(confidence, 65);
+            }
+
+            // UTAD - Upthrust After Distribution
+            if (currentPrice > priceMax * 0.98 && currentVolume < avgVolume * 0.7) {
+                signals.push({ type: 'utad', confidence: 75 });
+                phase = 'distribution';
+                confidence = 75;
+            }
+
+            // LPSY - Last Point of Supply
+            if (pricePosition > 0.7 && currentVolume < avgVolume * 0.8) {
+                signals.push({ type: 'lpsy', confidence: 70 });
+                phase = 'distribution';
+                confidence = 70;
+            }
+
+            // General Phase Detection
+            if (signals.length === 0) {
+                if (pricePosition < 0.4) {
+                    phase = 'accumulation';
+                    confidence = 55;
+                } else if (pricePosition > 0.6) {
+                    phase = 'distribution';
+                    confidence = 55;
+                }
+            }
+
+            return { phase, signals, confidence };
+        }
+
+        // ========== SCORING SYSTEMS ==========
+        function calculateTechnicalScore(data) {
+            let score = 0;
+            let maxScore = 100;
+
+            // RSI (20 points)
+            const rsi = data.rsi || 50;
+            if (rsi < 30) score += 20;
+            else if (rsi < 40) score += 15;
+            else if (rsi < 50) score += 10;
+            else if (rsi > 70) score += 5;
+
+            // MACD (15 points)
+            if (data.macd && data.macd.histogram > 0) score += 15;
+            else if (data.macd && data.macd.histogram > -0.5) score += 8;
+
+            // Bollinger Bands (15 points)
+            if (data.bollinger && data.bollinger.percentB < 0.2) score += 15;
+            else if (data.bollinger && data.bollinger.percentB < 0.4) score += 10;
+            else if (data.bollinger && data.bollinger.percentB > 0.8) score += 5;
+
+            // Wyckoff Phase (25 points)
+            if (data.wyckoff && data.wyckoff.phase === 'accumulation') {
+                score += Math.min(25, data.wyckoff.confidence * 0.3);
+            }
+
+            // Price Change (15 points)
+            const change = data.price_change_percentage_24h || 0;
+            if (change < -5) score += 15;
+            else if (change < -2) score += 10;
+            else if (change < 0) score += 5;
+
+            // Volume (10 points)
+            if (data.total_volume && data.market_cap) {
+                const volumeRatio = data.total_volume / data.market_cap;
+                if (volumeRatio > 0.15) score += 10;
+                else if (volumeRatio > 0.10) score += 7;
+                else if (volumeRatio > 0.05) score += 4;
+            }
+
+            return Math.min(maxScore, Math.round(score));
+        }
+
+        function calculateAsymmetryScore(data) {
+            const currentPrice = data.current_price || 0;
+            if (!currentPrice) return 0;
+
+            const high = data.high_24h || currentPrice;
+            const low = data.low_24h || currentPrice;
+            const rsi = data.rsi || 50;
+
+            const upside = (high - currentPrice) / currentPrice;
+            const downside = (currentPrice - low) / currentPrice;
+
+            if (downside === 0) return 0;
+            const asymmetry = upside / downside;
+
+            // Adjust by RSI (oversold = better asymmetry)
+            const rsiMultiplier = rsi < 30 ? 1.5 : rsi < 40 ? 1.3 : rsi < 50 ? 1.1 : 1.0;
+
+            const score = Math.min(100, asymmetry * rsiMultiplier * 30);
+            return Math.round(score);
+        }
+
+        // ========== FIBONACCI LEVELS ==========
+        function calculateFibonacciLevels(high, low, currentPrice) {
+            const levels = [0, 0.236, 0.382, 0.5, 0.618, 0.786, 1.0, 1.382, 1.618, 2.618];
+            const range = high - low;
+
+            return levels.map(level => {
+                const price = low + (range * level);
+                const distance = ((price - currentPrice) / currentPrice) * 100;
+                return {
+                    level: `${(level * 100).toFixed(1)}%`,
+                    price: price,
+                    distance: distance
+                };
+            });
+        }
+
+        // ========== SPARKLINE DRAWING ==========
+        function drawSparkline(canvas, prices) {
+            if (!canvas || !prices || prices.length === 0) return;
+
+            const ctx = canvas.getContext('2d');
+            const width = canvas.width;
+            const height = canvas.height;
+            
+            ctx.clearRect(0, 0, width, height);
+
+            const max = Math.max(...prices);
+            const min = Math.min(...prices);
+            const range = max - min || 1;
+
+            const stepX = width / (prices.length - 1);
+            
+            ctx.beginPath();
+            ctx.strokeStyle = prices[prices.length - 1] >= prices[0] ? '#10b981' : '#ef4444';
+            ctx.lineWidth = 2;
+
+            prices.forEach((price, i) => {
+                const x = i * stepX;
+                const y = height - ((price - min) / range) * height;
+                if (i === 0) {
+                    ctx.moveTo(x, y);
+                } else {
+                    ctx.lineTo(x, y);
+                }
+            });
+
+            ctx.stroke();
+        }
+
+        // ========== API FUNCTIONS ==========
+        async function fetchWithRetry(url, retries = 3) {
+            for (let i = 0; i < retries; i++) {
+                try {
+                    const response = await fetch(url);
+                    if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+                    return await response.json();
+                } catch (error) {
+                    if (i === retries - 1) throw error;
+                    await new Promise(resolve => setTimeout(resolve, 1000 * (i + 1)));
+                }
+            }
+        }
+
+        async function fetchCryptoData() {
+            try {
+                const ids = appState.tokens.join(',');
+                const url = `https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&ids=${ids}&order=market_cap_desc&sparkline=true&price_change_percentage=24h,7d`;
+                
+                const data = await fetchWithRetry(url);
+                
+                // Process each coin
+                for (const coin of data) {
+                    const prices = coin.sparkline_in_7d?.price || [];
+                    
+                    // Simulate high/low data for ATR calculation
+                    const highs = prices.map(p => p * 1.02);
+                    const lows = prices.map(p => p * 0.98);
+                    
+                    const rsi = calculateRSI(prices);
+                    const macd = calculateMACD(prices);
+                    const bollinger = calculateBollingerBands(prices);
+                    const atr = calculateATR(highs, lows, prices);
+                    
+                    // Simulate volume data
+                    const volumes = prices.map(() => coin.total_volume * (0.8 + Math.random() * 0.4));
+                    const wyckoff = analyzeWyckoff(prices, volumes);
+                    
+                    coin.rsi = rsi;
+                    coin.macd = macd;
+                    coin.bollinger = bollinger;
+                    coin.atr = atr;
+                    coin.wyckoff = wyckoff;
+                    coin.technicalScore = calculateTechnicalScore(coin);
+                    coin.asymmetryScore = calculateAsymmetryScore(coin);
+                    
+                    // Calculate Fibonacci levels
+                    const high = Math.max(...prices);
+                    const low = Math.min(...prices);
+                    coin.fibonacciLevels = calculateFibonacciLevels(high, low, coin.current_price);
+                    
+                    appState.cryptoData[coin.id] = coin;
+                }
+                
+                return data;
+            } catch (error) {
+                console.error('Error fetching crypto data:', error);
+                showToast('Erro ao buscar dados das criptomoedas', 'error');
+                return [];
+            }
+        }
+
+        async function fetchGlobalMetrics() {
+            try {
+                // Fetch global data
+                const globalUrl = 'https://api.coingecko.com/api/v3/global';
+                const globalData = await fetchWithRetry(globalUrl);
+                
+                if (globalData && globalData.data) {
+                    const btcDominance = globalData.data.market_cap_percentage?.btc || 0;
+                    document.getElementById('btcDominance').textContent = `${btcDominance.toFixed(2)}%`;
+                    
+                    const totalMarketCap = globalData.data.total_market_cap?.usd || 0;
+                    document.getElementById('totalMarketCap').textContent = formatNumber(totalMarketCap);
+                    
+                    // Calculate Altseason Index (simplified)
+                    const altseasonIndex = 100 - btcDominance;
+                    document.getElementById('altseasonIndex').textContent = `${altseasonIndex.toFixed(2)}%`;
+                }
+                
+                // Fetch Fear & Greed Index
+                try {
+                    const fngUrl = 'https://api.alternative.me/fng/';
+                    const fngData = await fetchWithRetry(fngUrl);
+                    if (fngData && fngData.data && fngData.data[0]) {
+                        const fngValue = fngData.data[0].value;
+                        const fngClass = fngData.data[0].value_classification;
+                        document.getElementById('fearGreedIndex').textContent = `${fngValue} (${fngClass})`;
+                    }
+                } catch (error) {
+                    document.getElementById('fearGreedIndex').textContent = 'N/A';
+                }
+            } catch (error) {
+                console.error('Error fetching global metrics:', error);
+            }
+        }
+
+        async function searchToken(query) {
+            try {
+                const url = `https://api.coingecko.com/api/v3/search?query=${encodeURIComponent(query)}`;
+                const data = await fetchWithRetry(url);
+                return data.coins || [];
+            } catch (error) {
+                console.error('Error searching tokens:', error);
+                showToast('Erro ao buscar token', 'error');
+                return [];
+            }
+        }
+
+
+        // ========== RENDERING FUNCTIONS ==========
+        function renderCryptoCards() {
+            const container = document.getElementById('cryptoCards');
+            const filteredCoins = filterAndSortCoins();
+            
+            if (filteredCoins.length === 0) {
+                container.innerHTML = '<p class="text-center text-muted">Nenhuma moeda encontrada</p>';
+                return;
+            }
+
+            container.innerHTML = filteredCoins.map(coin => createCryptoCard(coin)).join('');
+            
+            // Attach event listeners
+            document.querySelectorAll('.crypto-card').forEach(card => {
+                card.addEventListener('click', (e) => {
+                    if (!e.target.closest('.btn') && !e.target.closest('.fib-alert-btn')) {
+                        toggleCardExpanded(card);
+                    }
+                });
+            });
+
+            // Draw sparklines
+            document.querySelectorAll('.sparkline').forEach(canvas => {
+                const coinId = canvas.dataset.coinId;
+                const coin = appState.cryptoData[coinId];
+                if (coin && coin.sparkline_in_7d) {
+                    drawSparkline(canvas, coin.sparkline_in_7d.price);
+                }
+            });
+
+            updateMarketHighlights(filteredCoins);
+        }
+
+        function createCryptoCard(coin) {
+            const isPositive = coin.price_change_percentage_24h >= 0;
+            const changeClass = isPositive ? 'positive' : 'negative';
+            
+            // Determine if it's a buy opportunity
+            const isBuyIdeal = coin.asymmetryScore >= 70 && coin.rsi < 35 && coin.wyckoff.phase === 'accumulation';
+            const isBuyNear = !isBuyIdeal && coin.asymmetryScore >= 60 && coin.rsi < 45 && coin.wyckoff.phase === 'accumulation';
+            
+            let cardClass = 'crypto-card';
+            let badgeHTML = '';
+            
+            if (isBuyIdeal) {
+                cardClass += ' buy-ideal';
+                badgeHTML = '<span class="card-badge buy-ideal">🟢 COMPRA IDEAL</span>';
+            } else if (isBuyNear) {
+                cardClass += ' buy-near';
+                badgeHTML = '<span class="card-badge buy-near">⚠️ PRÓXIMO</span>';
+            }
+
+            return `
+                <div class="${cardClass}" data-coin-id="${coin.id}">
+                    ${badgeHTML}
+                    <div class="card-header">
+                        <div class="card-title">
+                            <span class="card-symbol">${coin.symbol.toUpperCase()}</span>
+                            <span class="card-name">${coin.name}</span>
+                        </div>
+                        <div class="card-price">
+                            <div class="price-value">${formatPrice(coin.current_price)}</div>
+                            <div class="price-change ${changeClass}">${formatPercent(coin.price_change_percentage_24h)}</div>
+                        </div>
+                    </div>
+
+                    <div class="card-metrics">
+                        <div class="metric">
+                            <span class="metric-label">
+                                Score Técnico
+                                <span class="info-icon tooltip" title="Score de Confluência Técnica">ⓘ</span>
+                            </span>
+                            <span class="metric-value">${coin.technicalScore}/100</span>
+                        </div>
+                        <div class="metric">
+                            <span class="metric-label">
+                                Assimetria
+                                <span class="info-icon tooltip" title="Score de Assimetria Risco/Retorno">ⓘ</span>
+                            </span>
+                            <span class="metric-value">${coin.asymmetryScore}/100</span>
+                        </div>
+                        <div class="metric">
+                            <span class="metric-label">
+                                RSI (14)
+                                <span class="info-icon tooltip" title="Índice de Força Relativa">ⓘ</span>
+                            </span>
+                            <span class="metric-value">${coin.rsi.toFixed(2)}</span>
+                        </div>
+                        <div class="metric">
+                            <span class="metric-label">
+                                Fase Wyckoff
+                                <span class="info-icon tooltip" title="Fase do Método Wyckoff">ⓘ</span>
+                            </span>
+                            <span class="metric-value">${translatePhase(coin.wyckoff.phase)}</span>
+                        </div>
+                    </div>
+
+                    <canvas class="sparkline" data-coin-id="${coin.id}" width="300" height="40"></canvas>
+
+                    ${coin.wyckoff.signals.length > 0 ? `
+                        <div class="wyckoff-signals">
+                            ${coin.wyckoff.signals.map(signal => `
+                                <span class="signal-badge ${coin.wyckoff.phase}">
+                                    ${translateSignal(signal.type)} (${signal.confidence}%)
+                                </span>
+                            `).join('')}
+                        </div>
+                    ` : ''}
+
+                    <div class="card-expanded hidden">
+                        <div class="indicators-grid">
+                            <div class="indicator">
+                                <span class="indicator-label">MACD</span>
+                                <span class="indicator-value">${coin.macd.histogram.toFixed(4)}</span>
+                            </div>
+                            <div class="indicator">
+                                <span class="indicator-label">Bollinger %B</span>
+                                <span class="indicator-value">${coin.bollinger.percentB.toFixed(2)}</span>
+                            </div>
+                            <div class="indicator">
+                                <span class="indicator-label">ATR</span>
+                                <span class="indicator-value">${coin.atr.toFixed(6)}</span>
+                            </div>
+                            <div class="indicator">
+                                <span class="indicator-label">Market Cap</span>
+                                <span class="indicator-value">${formatNumber(coin.market_cap)}</span>
+                            </div>
+                            <div class="indicator">
+                                <span class="indicator-label">Volume 24h</span>
+                                <span class="indicator-value">${formatNumber(coin.total_volume)}</span>
+                            </div>
+                            <div class="indicator">
+                                <span class="indicator-label">Variação 7d</span>
+                                <span class="indicator-value ${coin.price_change_percentage_7d_in_currency >= 0 ? 'text-success' : 'text-danger'}">
+                                    ${formatPercent(coin.price_change_percentage_7d_in_currency)}
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="fibonacci-levels">
+                            <h4 style="margin-bottom: 0.5rem; font-size: 0.875rem; color: var(--text-secondary);">Níveis Fibonacci</h4>
+                            ${coin.fibonacciLevels.map(fib => `
+                                <div class="fib-level">
+                                    <span class="fib-label">${fib.level}</span>
+                                    <span class="fib-price">${formatPrice(fib.price)}</span>
+                                    <span class="fib-distance">${fib.distance >= 0 ? '+' : ''}${fib.distance.toFixed(2)}%</span>
+                                    <button class="fib-alert-btn" onclick="createFibAlert('${coin.id}', '${coin.symbol.toUpperCase()}', ${fib.price}, '${fib.level}')">
+                                        🔔
+                                    </button>
+                                </div>
+                            `).join('')}
+                        </div>
+
+                        <div style="display: flex; gap: 0.5rem; margin-top: 1rem; flex-wrap: wrap;">
+                            <button class="btn btn-success btn-sm" onclick="openTradeModal('${coin.id}', 'buy')">
+                                💰 Comprar
+                            </button>
+                            <button class="btn btn-danger btn-sm" onclick="openTradeModal('${coin.id}', 'sell')">
+                                💸 Vender
+                            </button>
+                            <button class="btn btn-primary btn-sm" onclick="openAlertModal('${coin.id}')">
+                                🔔 Criar Alerta
+                            </button>
+                            <button class="btn btn-secondary btn-sm" onclick="openTradingView('${coin.symbol.toUpperCase()}')">
+                                📊 TradingView
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function toggleCardExpanded(card) {
+            const expanded = card.querySelector('.card-expanded');
+            expanded.classList.toggle('hidden');
+        }
+
+        function translatePhase(phase) {
+            const translations = {
+                'accumulation': 'Acumulação',
+                'distribution': 'Distribuição',
+                'neutral': 'Neutro'
+            };
+            return translations[phase] || phase;
+        }
+
+        function translateSignal(signal) {
+            const translations = {
+                'spring': 'Spring',
+                'sos': 'SOS',
+                'sc': 'SC',
+                'ar': 'AR',
+                'utad': 'UTAD',
+                'lpsy': 'LPSY'
+            };
+            return translations[signal] || signal;
+        }
+
+        function filterAndSortCoins() {
+            let coins = Object.values(appState.cryptoData);
+
+            // Filter by search term
+            if (appState.searchTerm) {
+                const term = appState.searchTerm.toLowerCase();
+                coins = coins.filter(coin =>
+                    coin.symbol.toLowerCase().includes(term) ||
+                    coin.name.toLowerCase().includes(term)
+                );
+            }
+
+            // Filter by Wyckoff phase
+            if (appState.currentPhaseFilter !== 'all') {
+                coins = coins.filter(coin => coin.wyckoff.phase === appState.currentPhaseFilter);
+            }
+
+            // Sort
+            coins.sort((a, b) => {
+                switch (appState.currentSort) {
+                    case 'score_desc':
+                        return b.technicalScore - a.technicalScore;
+                    case 'score_asc':
+                        return a.technicalScore - b.technicalScore;
+                    case 'asymmetry_desc':
+                        return b.asymmetryScore - a.asymmetryScore;
+                    case 'asymmetry_asc':
+                        return a.asymmetryScore - b.asymmetryScore;
+                    case 'price_desc':
+                        return b.current_price - a.current_price;
+                    case 'price_asc':
+                        return a.current_price - b.current_price;
+                    case 'change_desc':
+                        return b.price_change_percentage_24h - a.price_change_percentage_24h;
+                    case 'change_asc':
+                        return a.price_change_percentage_24h - b.price_change_percentage_24h;
+                    default:
+                        return 0;
+                }
+            });
+
+            return coins;
+        }
+
+        function updateMarketHighlights(coins) {
+            if (coins.length === 0) return;
+
+            // Top Gainer
+            const topGainer = coins.reduce((max, coin) => 
+                coin.price_change_percentage_24h > max.price_change_percentage_24h ? coin : max
+            );
+            document.getElementById('topGainer').textContent = 
+                `${topGainer.symbol.toUpperCase()} ${formatPercent(topGainer.price_change_percentage_24h)}`;
+
+            // Top Loser
+            const topLoser = coins.reduce((min, coin) => 
+                coin.price_change_percentage_24h < min.price_change_percentage_24h ? coin : min
+            );
+            document.getElementById('topLoser').textContent = 
+                `${topLoser.symbol.toUpperCase()} ${formatPercent(topLoser.price_change_percentage_24h)}`;
+
+            // Best Asymmetry
+            const bestAsymmetry = coins.reduce((max, coin) => 
+                coin.asymmetryScore > max.asymmetryScore ? coin : max
+            );
+            document.getElementById('bestAsymmetry').textContent = 
+                `${bestAsymmetry.symbol.toUpperCase()} (${bestAsymmetry.asymmetryScore})`;
+
+            // Lowest RSI
+            const lowestRSI = coins.reduce((min, coin) => 
+                coin.rsi < min.rsi ? coin : min
+            );
+            document.getElementById('lowestRSI').textContent = 
+                `${lowestRSI.symbol.toUpperCase()} (${lowestRSI.rsi.toFixed(2)})`;
+        }
+
+        // ========== ALERTS SYSTEM ==========
+        function openAlertModal(coinId) {
+            const coin = appState.cryptoData[coinId];
+            if (!coin) return;
+
+            const modal = document.createElement('div');
+            modal.className = 'modal';
+            modal.innerHTML = `
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h3 class="modal-title">Criar Alerta - ${coin.symbol.toUpperCase()}</h3>
+                        <button class="modal-close" onclick="this.closest('.modal').remove()">×</button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="form-group">
+                            <label class="form-label">Tipo de Alerta</label>
+                            <select class="form-select" id="alertType">
+                                <option value="above">Preço Acima de</option>
+                                <option value="below">Preço Abaixo de</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Preço Alvo</label>
+                            <input type="number" class="form-input" id="alertPrice" step="0.000001" value="${coin.current_price}">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Nota (Opcional)</label>
+                            <textarea class="form-textarea" id="alertNote" placeholder="Ex: Romper resistência..."></textarea>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button class="btn btn-secondary" onclick="this.closest('.modal').remove()">Cancelar</button>
+                        <button class="btn btn-primary" onclick="createAlert('${coinId}')">Criar Alerta</button>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+        }
+
+        function createAlert(coinId) {
+            const coin = appState.cryptoData[coinId];
+            const type = document.getElementById('alertType').value;
+            const price = parseFloat(document.getElementById('alertPrice').value);
+            const note = document.getElementById('alertNote').value;
+
+            if (!price || price <= 0) {
+                showToast('Preço inválido', 'error');
+                return;
+            }
+
+            const alert = {
+                id: Date.now(),
+                coinId: coinId,
+                symbol: coin.symbol.toUpperCase(),
+                type: type,
+                targetPrice: price,
+                currentPrice: coin.current_price,
+                note: note,
+                created: new Date().toISOString(),
+                triggered: false
+            };
+
+            appState.alerts.push(alert);
+            saveAlerts();
+            
+            document.querySelector('.modal').remove();
+            showToast(`Alerta criado para ${coin.symbol.toUpperCase()}`, 'success');
+        }
+
+        function createFibAlert(coinId, symbol, price, level) {
+            const coin = appState.cryptoData[coinId];
+            if (!coin) return;
+
+            const type = price > coin.current_price ? 'above' : 'below';
+            
+            const alert = {
+                id: Date.now(),
+                coinId: coinId,
+                symbol: symbol,
+                type: type,
+                targetPrice: price,
+                currentPrice: coin.current_price,
+                note: `Fibonacci ${level}`,
+                created: new Date().toISOString(),
+                triggered: false
+            };
+
+            appState.alerts.push(alert);
+            saveAlerts();
+            showToast(`Alerta Fibonacci ${level} criado`, 'success');
+        }
+
+        function checkAlerts() {
+            let triggeredCount = 0;
+
+            appState.alerts.forEach(alert => {
+                if (alert.triggered) return;
+
+                const coin = appState.cryptoData[alert.coinId];
+                if (!coin) return;
+
+                const shouldTrigger = 
+                    (alert.type === 'above' && coin.current_price >= alert.targetPrice) ||
+                    (alert.type === 'below' && coin.current_price <= alert.targetPrice);
+
+                if (shouldTrigger) {
+                    alert.triggered = true;
+                    alert.triggeredAt = new Date().toISOString();
+                    triggeredCount++;
+                    
+                    const action = alert.type === 'above' ? 'COMPRAR' : 'VENDER';
+                    showToast(
+                        `🔔 ${alert.symbol} atingiu ${formatPrice(alert.targetPrice)}! Ação: ${action}`,
+                        'warning'
+                    );
+                }
+            });
+
+            if (triggeredCount > 0) {
+                saveAlerts();
+            }
+        }
+
+        function openAlertsModal() {
+            const modal = document.createElement('div');
+            modal.className = 'modal';
+            modal.innerHTML = `
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h3 class="modal-title">🔔 Alertas</h3>
+                        <button class="modal-close" onclick="this.closest('.modal').remove()">×</button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="table-container">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Símbolo</th>
+                                        <th>Tipo</th>
+                                        <th>Preço Alvo</th>
+                                        <th>Status</th>
+                                        <th>Ações</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    ${appState.alerts.length === 0 ? 
+                                        '<tr><td colspan="5" class="text-center text-muted">Nenhum alerta criado</td></tr>' :
+                                        appState.alerts.map(alert => `
+                                            <tr>
+                                                <td>${alert.symbol}</td>
+                                                <td>${alert.type === 'above' ? '📈 Acima' : '📉 Abaixo'}</td>
+                                                <td>${formatPrice(alert.targetPrice)}</td>
+                                                <td>${alert.triggered ? '✅ Disparado' : '⏳ Aguardando'}</td>
+                                                <td>
+                                                    <button class="btn btn-danger btn-sm" onclick="deleteAlert(${alert.id})">🗑️</button>
+                                                </td>
+                                            </tr>
+                                        `).join('')
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button class="btn btn-secondary" onclick="this.closest('.modal').remove()">Fechar</button>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+        }
+
+        function deleteAlert(alertId) {
+            appState.alerts = appState.alerts.filter(a => a.id !== alertId);
+            saveAlerts();
+            document.querySelector('.modal').remove();
+            openAlertsModal();
+            showToast('Alerta removido', 'success');
+        }
+
+
+        // ========== TRADING SIMULATOR ==========
+        function openTradeModal(coinId, type) {
+            const coin = appState.cryptoData[coinId];
+            if (!coin) return;
+
+            const modal = document.createElement('div');
+            modal.className = 'modal';
+            modal.innerHTML = `
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h3 class="modal-title">${type === 'buy' ? '💰 Comprar' : '💸 Vender'} ${coin.symbol.toUpperCase()}</h3>
+                        <button class="modal-close" onclick="this.closest('.modal').remove()">×</button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="form-group">
+                            <label class="form-label">Preço</label>
+                            <input type="number" class="form-input" id="tradePrice" step="0.000001" value="${coin.current_price}">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Quantidade</label>
+                            <input type="number" class="form-input" id="tradeAmount" step="0.01" value="1">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Nota (Opcional)</label>
+                            <textarea class="form-textarea" id="tradeNote" placeholder="Ex: Breakout confirmado..."></textarea>
+                        </div>
+                        <div style="background: var(--bg-secondary); padding: 1rem; border-radius: 6px; margin-top: 1rem;">
+                            <p style="margin-bottom: 0.5rem;"><strong>Total:</strong> <span id="tradeTotal">$${coin.current_price.toFixed(2)}</span></p>
+                            <p style="margin: 0; font-size: 0.875rem; color: var(--text-muted);">
+                                ${type === 'buy' ? 'Simulação educacional - Não é investimento real' : 'Fechamento de posição simulada'}
+                            </p>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button class="btn btn-secondary" onclick="this.closest('.modal').remove()">Cancelar</button>
+                        <button class="btn ${type === 'buy' ? 'btn-success' : 'btn-danger'}" onclick="executeTrade('${coinId}', '${type}')">
+                            ${type === 'buy' ? 'Comprar' : 'Vender'}
+                        </button>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+
+            // Update total on input change
+            const priceInput = document.getElementById('tradePrice');
+            const amountInput = document.getElementById('tradeAmount');
+            const totalSpan = document.getElementById('tradeTotal');
+
+            function updateTotal() {
+                const total = parseFloat(priceInput.value || 0) * parseFloat(amountInput.value || 0);
+                totalSpan.textContent = `$${total.toFixed(2)}`;
+            }
+
+            priceInput.addEventListener('input', updateTotal);
+            amountInput.addEventListener('input', updateTotal);
+        }
+
+        function executeTrade(coinId, type) {
+            const coin = appState.cryptoData[coinId];
+            const price = parseFloat(document.getElementById('tradePrice').value);
+            const amount = parseFloat(document.getElementById('tradeAmount').value);
+            const note = document.getElementById('tradeNote').value;
+
+            if (!price || price <= 0 || !amount || amount <= 0) {
+                showToast('Preço e quantidade devem ser maiores que zero', 'error');
+                return;
+            }
+
+            const trade = {
+                id: Date.now(),
+                coinId: coinId,
+                symbol: coin.symbol.toUpperCase(),
+                type: type,
+                price: price,
+                amount: amount,
+                total: price * amount,
+                note: note,
+                timestamp: new Date().toISOString(),
+                closed: false
+            };
+
+            // Check if closing a position
+            if (type === 'sell') {
+                const openBuy = appState.trades.find(t => 
+                    t.coinId === coinId && t.type === 'buy' && !t.closed
+                );
+                
+                if (openBuy) {
+                    openBuy.closed = true;
+                    openBuy.closePrice = price;
+                    openBuy.closeDate = new Date().toISOString();
+                    openBuy.pnl = (price - openBuy.price) * openBuy.amount;
+                    openBuy.pnlPercent = ((price - openBuy.price) / openBuy.price) * 100;
+                    
+                    trade.closingTradeId = openBuy.id;
+                    trade.pnl = openBuy.pnl;
+                    trade.pnlPercent = openBuy.pnlPercent;
+
+                    // Check for 100% profit alert
+                    if (openBuy.pnlPercent >= 100) {
+                        showToast(`🎉 ${coin.symbol.toUpperCase()} atingiu 100% de lucro!`, 'success');
+                    }
+                }
+            }
+
+            appState.trades.push(trade);
+            saveTrades();
+            
+            document.querySelector('.modal').remove();
+            showToast(`Trade executado: ${type.toUpperCase()} ${coin.symbol.toUpperCase()}`, 'success');
+        }
+
+        function openTradesModal() {
+            const closedTrades = appState.trades.filter(t => t.closed || t.type === 'sell');
+            const openTrades = appState.trades.filter(t => t.type === 'buy' && !t.closed);
+
+            const totalPnL = closedTrades.reduce((sum, t) => sum + (t.pnl || 0), 0);
+            const winningTrades = closedTrades.filter(t => t.pnl > 0).length;
+            const losingTrades = closedTrades.filter(t => t.pnl < 0).length;
+            const trades100Plus = closedTrades.filter(t => t.pnlPercent >= 100);
+
+            const modal = document.createElement('div');
+            modal.className = 'modal';
+            modal.innerHTML = `
+                <div class="modal-content" style="max-width: 900px;">
+                    <div class="modal-header">
+                        <h3 class="modal-title">💰 Simulador de Trades</h3>
+                        <button class="modal-close" onclick="this.closest('.modal').remove()">×</button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="stats-grid">
+                            <div class="stat-card">
+                                <span class="stat-label">P&L Total</span>
+                                <span class="stat-value ${totalPnL >= 0 ? 'text-success' : 'text-danger'}">
+                                    ${formatPrice(totalPnL)}
+                                </span>
+                            </div>
+                            <div class="stat-card">
+                                <span class="stat-label">Trades Ganhos</span>
+                                <span class="stat-value text-success">${winningTrades}</span>
+                            </div>
+                            <div class="stat-card">
+                                <span class="stat-label">Trades Perdidos</span>
+                                <span class="stat-value text-danger">${losingTrades}</span>
+                            </div>
+                            <div class="stat-card">
+                                <span class="stat-label">Trades 100%+</span>
+                                <span class="stat-value">${trades100Plus.length}</span>
+                            </div>
+                        </div>
+
+                        <h4 style="margin: 1.5rem 0 0.5rem 0;">Posições Abertas</h4>
+                        <div class="table-container">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Símbolo</th>
+                                        <th>Preço Entrada</th>
+                                        <th>Quantidade</th>
+                                        <th>Total</th>
+                                        <th>Data</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    ${openTrades.length === 0 ? 
+                                        '<tr><td colspan="5" class="text-center text-muted">Nenhuma posição aberta</td></tr>' :
+                                        openTrades.map(trade => `
+                                            <tr>
+                                                <td>${trade.symbol}</td>
+                                                <td>${formatPrice(trade.price)}</td>
+                                                <td>${trade.amount}</td>
+                                                <td>${formatPrice(trade.total)}</td>
+                                                <td>${new Date(trade.timestamp).toLocaleDateString()}</td>
+                                            </tr>
+                                        `).join('')
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <h4 style="margin: 1.5rem 0 0.5rem 0;">Histórico de Trades</h4>
+                        <div class="table-container">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Símbolo</th>
+                                        <th>Tipo</th>
+                                        <th>Preço</th>
+                                        <th>Quantidade</th>
+                                        <th>P&L</th>
+                                        <th>P&L %</th>
+                                        <th>Data</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    ${appState.trades.length === 0 ? 
+                                        '<tr><td colspan="7" class="text-center text-muted">Nenhum trade registrado</td></tr>' :
+                                        appState.trades.slice().reverse().map(trade => `
+                                            <tr>
+                                                <td>${trade.symbol}</td>
+                                                <td>${trade.type === 'buy' ? '🟢 Compra' : '🔴 Venda'}</td>
+                                                <td>${formatPrice(trade.price)}</td>
+                                                <td>${trade.amount}</td>
+                                                <td ${trade.pnl ? (trade.pnl >= 0 ? 'class="text-success"' : 'class="text-danger"') : ''}>
+                                                    ${trade.pnl ? formatPrice(trade.pnl) : '--'}
+                                                </td>
+                                                <td ${trade.pnlPercent ? (trade.pnlPercent >= 0 ? 'class="text-success"' : 'class="text-danger"') : ''}>
+                                                    ${trade.pnlPercent ? formatPercent(trade.pnlPercent) : '--'}
+                                                </td>
+                                                <td>${new Date(trade.timestamp).toLocaleDateString()}</td>
+                                            </tr>
+                                        `).join('')
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+
+                        ${trades100Plus.length > 0 ? `
+                            <h4 style="margin: 1.5rem 0 0.5rem 0;">🎉 Trades com 100%+ de Lucro</h4>
+                            <div class="table-container">
+                                <table>
+                                    <thead>
+                                        <tr>
+                                            <th>Símbolo</th>
+                                            <th>Entrada</th>
+                                            <th>Saída</th>
+                                            <th>P&L %</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        ${trades100Plus.map(trade => `
+                                            <tr>
+                                                <td>${trade.symbol}</td>
+                                                <td>${formatPrice(trade.price)}</td>
+                                                <td>${formatPrice(trade.closePrice)}</td>
+                                                <td class="text-success fw-bold">${formatPercent(trade.pnlPercent)}</td>
+                                            </tr>
+                                        `).join('')}
+                                    </tbody>
+                                </table>
+                            </div>
+                        ` : ''}
+                    </div>
+                    <div class="modal-footer">
+                        <button class="btn btn-secondary" onclick="this.closest('.modal').remove()">Fechar</button>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+        }
+
+        // ========== EXPORT FUNCTIONS ==========
+        function openExportModal() {
+            const modal = document.createElement('div');
+            modal.className = 'modal';
+            modal.innerHTML = `
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h3 class="modal-title">📊 Exportar Dados</h3>
+                        <button class="modal-close" onclick="this.closest('.modal').remove()">×</button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="form-group">
+                            <label class="form-label">Tipo de Dados</label>
+                            <select class="form-select" id="exportType">
+                                <option value="all">Todos os Trades</option>
+                                <option value="buy">Apenas Compras</option>
+                                <option value="sell">Apenas Vendas</option>
+                                <option value="closed">Posições Fechadas</option>
+                                <option value="open">Posições Abertas</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Data Inicial</label>
+                            <input type="date" class="form-input" id="exportStartDate">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Data Final</label>
+                            <input type="date" class="form-input" id="exportEndDate" value="${new Date().toISOString().split('T')[0]}">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Ticker Específico (Opcional)</label>
+                            <input type="text" class="form-input" id="exportTicker" placeholder="Ex: BTC, ETH...">
+                        </div>
+                        <div class="form-group">
+                            <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+                                <input type="checkbox" id="includeWyckoff">
+                                <span>Incluir Sinais Wyckoff</span>
+                            </label>
+                        </div>
+                        <div class="form-group">
+                            <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+                                <input type="checkbox" id="includeTechnical">
+                                <span>Incluir Score Técnico</span>
+                            </label>
+                        </div>
+                        <div class="form-group">
+                            <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+                                <input type="checkbox" id="includeATR">
+                                <span>Incluir ATR</span>
+                            </label>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button class="btn btn-secondary" onclick="this.closest('.modal').remove()">Cancelar</button>
+                        <button class="btn btn-primary" onclick="exportData()">📥 Exportar CSV</button>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+        }
+
+        function exportData() {
+            const type = document.getElementById('exportType').value;
+            const startDate = document.getElementById('exportStartDate').value;
+            const endDate = document.getElementById('exportEndDate').value;
+            const ticker = document.getElementById('exportTicker').value.toUpperCase();
+            const includeWyckoff = document.getElementById('includeWyckoff').checked;
+            const includeTechnical = document.getElementById('includeTechnical').checked;
+            const includeATR = document.getElementById('includeATR').checked;
+
+            let trades = [...appState.trades];
+
+            // Filter by type
+            if (type === 'buy') trades = trades.filter(t => t.type === 'buy');
+            else if (type === 'sell') trades = trades.filter(t => t.type === 'sell');
+            else if (type === 'closed') trades = trades.filter(t => t.closed || t.type === 'sell');
+            else if (type === 'open') trades = trades.filter(t => t.type === 'buy' && !t.closed);
+
+            // Filter by date
+            if (startDate) {
+                trades = trades.filter(t => new Date(t.timestamp) >= new Date(startDate));
+            }
+            if (endDate) {
+                const endDateTime = new Date(endDate);
+                endDateTime.setHours(23, 59, 59);
+                trades = trades.filter(t => new Date(t.timestamp) <= endDateTime);
+            }
+
+            // Filter by ticker
+            if (ticker) {
+                trades = trades.filter(t => t.symbol === ticker);
+            }
+
+            if (trades.length === 0) {
+                showToast('Nenhum trade encontrado com os filtros aplicados', 'warning');
+                return;
+            }
+
+            // Generate CSV
+            let csv = 'Símbolo,Tipo,Preço,Quantidade,Total,P&L,P&L %,Data,Nota';
+            
+            if (includeWyckoff) csv += ',Fase Wyckoff,Sinais Wyckoff';
+            if (includeTechnical) csv += ',Score Técnico';
+            if (includeATR) csv += ',ATR';
+            
+            csv += '\n';
+
+            trades.forEach(trade => {
+                const coin = appState.cryptoData[trade.coinId];
+                csv += `${trade.symbol},${trade.type},${trade.price},${trade.amount},${trade.total},`;
+                csv += `${trade.pnl || ''},${trade.pnlPercent || ''},`;
+                csv += `${new Date(trade.timestamp).toLocaleString()},${trade.note || ''}`;
+                
+                if (includeWyckoff && coin) {
+                    csv += `,${coin.wyckoff.phase},${coin.wyckoff.signals.map(s => s.type).join(';')}`;
+                }
+                if (includeTechnical && coin) {
+                    csv += `,${coin.technicalScore}`;
+                }
+                if (includeATR && coin) {
+                    csv += `,${coin.atr}`;
+                }
+                
+                csv += '\n';
+            });
+
+            // Download CSV
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            const url = URL.createObjectURL(blob);
+            link.setAttribute('href', url);
+            link.setAttribute('download', `crypto_analysis_trades_${new Date().toISOString().split('T')[0]}.csv`);
+            link.style.visibility = 'hidden';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+
+            document.querySelector('.modal').remove();
+            showToast('Dados exportados com sucesso', 'success');
+        }
+
+        // ========== TOKEN MANAGEMENT ==========
+        function openAddTokenModal() {
+            const modal = document.createElement('div');
+            modal.className = 'modal';
+            modal.innerHTML = `
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h3 class="modal-title">🔍 Adicionar Token</h3>
+                        <button class="modal-close" onclick="this.closest('.modal').remove()">×</button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="form-group">
+                            <label class="form-label">Buscar Token (CoinGecko)</label>
+                            <input type="text" class="form-input" id="tokenSearch" placeholder="Digite o nome ou símbolo...">
+                        </div>
+                        <div id="searchResults" style="max-height: 300px; overflow-y: auto;"></div>
+                    </div>
+                    <div class="modal-footer">
+                        <button class="btn btn-secondary" onclick="this.closest('.modal').remove()">Fechar</button>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(modal);
+
+            let searchTimeout;
+            document.getElementById('tokenSearch').addEventListener('input', (e) => {
+                clearTimeout(searchTimeout);
+                searchTimeout = setTimeout(async () => {
+                    const query = e.target.value.trim();
+                    if (query.length < 2) {
+                        document.getElementById('searchResults').innerHTML = '';
+                        return;
+                    }
+
+                    const results = await searchToken(query);
+                    displaySearchResults(results);
+                }, 300);
+            });
+        }
+
+        function displaySearchResults(results) {
+            const container = document.getElementById('searchResults');
+            
+            if (results.length === 0) {
+                container.innerHTML = '<p class="text-center text-muted">Nenhum token encontrado</p>';
+                return;
+            }
+
+            container.innerHTML = results.slice(0, 10).map(token => `
+                <div style="display: flex; justify-content: space-between; align-items: center; padding: 0.75rem; border-bottom: 1px solid var(--border-color);">
+                    <div>
+                        <strong>${token.symbol.toUpperCase()}</strong>
+                        <span style="color: var(--text-muted); margin-left: 0.5rem;">${token.name}</span>
+                    </div>
+                    <button class="btn btn-primary btn-sm" onclick="addToken('${token.id}', '${token.symbol}', '${token.name}')">
+                        ${appState.tokens.includes(token.id) ? '✓ Adicionado' : '+ Adicionar'}
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function addToken(id, symbol, name) {
+            if (appState.tokens.includes(id)) {
+                showToast(`${symbol.toUpperCase()} já está na lista`, 'warning');
+                return;
+            }
+
+            appState.tokens.push(id);
+            saveTokens();
+            showToast(`${symbol.toUpperCase()} adicionado com sucesso`, 'success');
+            
+            // Refresh data
+            refreshData();
+        }
+
+        function openTradingView(symbol) {
+            window.open(`https://www.tradingview.com/chart/?symbol=BINANCE:${symbol}USDT`, '_blank');
+        }
+
+        // ========== STORAGE FUNCTIONS ==========
+        function saveAlerts() {
+            localStorage.setItem('crypto_alerts', JSON.stringify(appState.alerts));
+        }
+
+        function loadAlerts() {
+            const saved = localStorage.getItem('crypto_alerts');
+            if (saved) {
+                appState.alerts = JSON.parse(saved);
+            }
+        }
+
+        function saveTrades() {
+            localStorage.setItem('crypto_trades', JSON.stringify(appState.trades));
+        }
+
+        function loadTrades() {
+            const saved = localStorage.getItem('crypto_trades');
+            if (saved) {
+                appState.trades = JSON.parse(saved);
+            }
+        }
+
+        function saveTokens() {
+            localStorage.setItem('crypto_tokens', JSON.stringify(appState.tokens));
+        }
+
+        function loadTokens() {
+            const saved = localStorage.getItem('crypto_tokens');
+            if (saved) {
+                appState.tokens = JSON.parse(saved);
+            }
+        }
+
+        function loadTheme() {
+            const saved = localStorage.getItem('crypto_theme');
+            if (saved) {
+                document.body.setAttribute('data-theme', saved);
+                updateThemeButton(saved);
+            }
+        }
+
+        function saveTheme(theme) {
+            localStorage.setItem('crypto_theme', theme);
+        }
+
+        // ========== AUTO REFRESH ==========
+        function startAutoRefresh() {
+            // Stop any existing intervals
+            if (appState.autoRefreshInterval) {
+                clearInterval(appState.autoRefreshInterval);
+            }
+            if (appState.countdownInterval) {
+                clearInterval(appState.countdownInterval);
+            }
+
+            // Start countdown
+            appState.refreshSeconds = 60;
+            appState.countdownInterval = setInterval(() => {
+                appState.refreshSeconds--;
+                document.getElementById('countdown').textContent = `Próximo refresh em ${appState.refreshSeconds}s`;
+                
+                if (appState.refreshSeconds <= 0) {
+                    appState.refreshSeconds = 60;
+                }
+            }, 1000);
+
+            // Start auto refresh
+            appState.autoRefreshInterval = setInterval(() => {
+                refreshData();
+            }, 60000);
+        }
+
+        async function refreshData() {
+            try {
+                await Promise.all([
+                    fetchCryptoData(),
+                    fetchGlobalMetrics()
+                ]);
+                renderCryptoCards();
+                checkAlerts();
+                showToast('Dados atualizados', 'success');
+            } catch (error) {
+                console.error('Error refreshing data:', error);
+                showToast('Erro ao atualizar dados', 'error');
+            }
+        }
+
+        // ========== EVENT LISTENERS ==========
+        function initializeEventListeners() {
+            // Theme toggle
+            document.getElementById('themeToggle').addEventListener('click', () => {
+                const current = document.body.getAttribute('data-theme');
+                const newTheme = current === 'dark' ? 'light' : 'dark';
+                document.body.setAttribute('data-theme', newTheme);
+                saveTheme(newTheme);
+                updateThemeButton(newTheme);
+            });
+
+            // Refresh button
+            document.getElementById('refreshBtn').addEventListener('click', () => {
+                refreshData();
+                appState.refreshSeconds = 60;
+            });
+
+            // Search filter
+            let searchTimeout;
+            document.getElementById('searchFilter').addEventListener('input', (e) => {
+                clearTimeout(searchTimeout);
+                searchTimeout = setTimeout(() => {
+                    appState.searchTerm = e.target.value;
+                    renderCryptoCards();
+                }, 300);
+            });
+
+            // Sort filter
+            document.getElementById('sortFilter').addEventListener('change', (e) => {
+                appState.currentSort = e.target.value;
+                renderCryptoCards();
+            });
+
+            // Phase filters
+            document.querySelectorAll('.filter-btn[data-phase]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.filter-btn[data-phase]').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    appState.currentPhaseFilter = btn.dataset.phase;
+                    renderCryptoCards();
+                });
+            });
+
+            // Modal buttons
+            document.getElementById('addTokenBtn').addEventListener('click', openAddTokenModal);
+            document.getElementById('alertsBtn').addEventListener('click', openAlertsModal);
+            document.getElementById('tradesBtn').addEventListener('click', openTradesModal);
+            document.getElementById('exportBtn').addEventListener('click', openExportModal);
+
+            // Scroll to top button
+            const scrollTopBtn = document.getElementById('scrollTopBtn');
+            scrollTopBtn.addEventListener('click', () => {
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            });
+
+            window.addEventListener('scroll', () => {
+                if (window.scrollY > 300) {
+                    scrollTopBtn.style.display = 'flex';
+                } else {
+                    scrollTopBtn.style.display = 'none';
+                }
+            });
+        }
+
+        function updateThemeButton(theme) {
+            const btn = document.getElementById('themeToggle');
+            btn.textContent = theme === 'dark' ? '☀️ Light Mode' : '🌙 Dark Mode';
+        }
+
+        // ========== INITIALIZATION ==========
+        async function initialize() {
+            console.log('🚀 Initializing Crypto Analysis Pro...');
+
+            // Load saved data
+            loadTheme();
+            loadTokens();
+            loadAlerts();
+            loadTrades();
+
+            // Initialize event listeners
+            initializeEventListeners();
+
+            // Fetch initial data
+            try {
+                await Promise.all([
+                    fetchCryptoData(),
+                    fetchGlobalMetrics()
+                ]);
+                renderCryptoCards();
+                checkAlerts();
+            } catch (error) {
+                console.error('Error initializing:', error);
+                showToast('Erro ao carregar dados iniciais', 'error');
+            }
+
+            // Start auto-refresh
+            startAutoRefresh();
+
+            console.log('✅ Crypto Analysis Pro initialized successfully');
+        }
+
+        // Start the app when DOM is ready
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initialize);
+        } else {
+            initialize();
+        }
+    </script>
+</body>
+</html>
